@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NAGAHNY Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Nunito:wght@400;600;700;800&family=Cairo:wght@400;600;700;800&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="toolbar">
+  <div class="brand" data-go="O0" style="cursor:pointer"><span class="logo">N</span><span><b>NAGAHNY</b> · by AKWA Team</span></div>
+  <nav class="flows" aria-label="Start a flow">
+    <button data-go="S0">Adam · Grade 2</button>
+    <button data-go="S1b">Lina · Grade 4</button>
+    <button data-go="T1">Mr. Ramy · Teacher</button>
+    <button data-go="P1">Mrs. Nour · Parent</button>
+  </nav>
+  <button class="cleanbtn" id="cleanBtn" title="Hide this bar while recording (Esc to show)">● Clean view</button>
+  <label class="picker">Screen
+    <select id="screenPicker" aria-label="Jump to screen"></select>
+  </label>
+</header>
+<main class="stage-wrap" id="stageWrap">
+  <div class="stage" id="stage"></div>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="js/app.js"></script>
+</body>
+</html>
