@@ -483,8 +483,12 @@ const SCREENS={
 const stage=document.getElementById('stage'), wrap=document.getElementById('stageWrap'), picker=document.getElementById('screenPicker');
 picker.innerHTML=Object.entries(SCREENS).map(([k,[n]])=>`<option value="${k}">${n}</option>`).join('');
 picker.onchange=()=>go(picker.value);
-function current(){const k=location.hash.replace('#/','');return SCREENS[k]?k:'O0';}
-function go(k){ if(location.hash!=='#/'+k) location.hash='#/'+k; else render(); }
+// Study mode (?study): usability test of the student side. Opens on Lina's home, no menu, student screens only.
+const STUDY=new URLSearchParams(location.search).has('study');
+const STUDY_OK=['S1b','S2','S2b','S3b','S4','S4b','S4c','S5'];
+if(STUDY){ document.body.classList.add('clean','study'); S.who='lina'; }
+function current(){const k=location.hash.replace('#/','');if(STUDY) return STUDY_OK.includes(k)?k:'S1b';return SCREENS[k]?k:'O0';}
+function go(k){ if(STUDY&&!STUDY_OK.includes(k)) k='S1b'; if(location.hash!=='#/'+k) location.hash='#/'+k; else render(); }
 function fit(){const el=stage.firstElementChild; if(!el) return; const w=el.offsetWidth,h=el.offsetHeight; const sc=Math.min((wrap.clientWidth-32)/w,(wrap.clientHeight-32)/h,1.25); stage.style.transform=`scale(${sc})`; stage.style.width=w+'px'; stage.style.height=h+'px';}
 
 // ----- translations (German child UI, Arabic parent UI) -----
@@ -666,7 +670,7 @@ document.addEventListener('click',e=>{
   if(el.closest('[data-delete]')){ toast('Adam’s voice recordings deleted <b onclick="this.parentNode.classList.remove(\'show\')">Undo · 10 s</b>'); return; }
   const tg=el.closest('[data-toggle]'); if(tg && !tg.closest('[data-hl]')){tg.classList.toggle('on'); tg.setAttribute('aria-checked',tg.classList.contains('on')); tone([tg.classList.contains('on')?880:560],.08); return;}
   const sp=el.closest('[data-say]'); if(sp){ e.stopPropagation(); if(sp.classList.contains('speaking')) return stopAll(); return say(sp.dataset.say, sp); }
-  const g=el.closest('[data-go]'); if(g && g.dataset.go){ const cur=current(); if(g.dataset.go==='S4'){S.who=['S1b','S3b','S5'].includes(cur)?'lina':'adam'; S.mic='idle';}
+  const g=el.closest('[data-go]'); if(g && g.dataset.go){ const cur=current(); if(g.dataset.go==='S4'){S.who=(STUDY||['S1b','S3b','S5'].includes(cur))?'lina':'adam'; S.mic='idle';}
     if(g.closest('.toolbar')){Object.assign(S,{pics:1,verified:false,evidence:false,flag:null,step:null,done:false,override:false,who:'adam',pages:1,mic:'idle',omar:false,unk:null,approved:false,released:false,modal:null}); S.t3c=new Set(); S.t4c=new Set();}
     if(g.dataset.go==='S0'&&cur[0]!=='S'){S.pics=1;}
     S.modal=null; return go(g.dataset.go); }
@@ -674,7 +678,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{ if(e.target.dataset.change==='unk'&&e.target.value!=='Choose student…'){S.unk=e.target.value; chime(); render(); toast('Page 6 matched to '+S.unk,2500);} });
 document.addEventListener('keydown',e=>{
   if(e.target.matches('textarea,input,select')) return;
-  if(e.key==='Escape'){ if(S.modal) return ACT.mclose(); document.body.classList.remove('clean'); return; }
+  if(e.key==='Escape'){ if(S.modal) return ACT.mclose(); if(!STUDY) document.body.classList.remove('clean'); return; }
   const k=current();
   if(k==='T3'||k==='T3de'){
     if(e.key==='Enter'&&!e.target.matches('[role=button]')){const r=stage.querySelector('[data-act="t3conf"]'); if(r){e.preventDefault(); return ACT.t3conf(r);} }
